@@ -3401,6 +3401,20 @@ function thold_check_threshold(&$thold_data) {
 		return;
 	}
 
+	// A normal Hi / Low threshold has no state or restoral work to prepare.
+	if ($thold_data['thold_type'] == 0 && $thold_data['thold_alert'] == 0) {
+		$high_breach = ($thold_data['thold_hi'] != '' && $thold_data['lastread'] > $thold_data['thold_hi']);
+		$low_breach = ($thold_data['thold_low'] != '' && $thold_data['lastread'] < $thold_data['thold_low']);
+		$warning_high_breach = ($thold_data['thold_warning_hi'] != '' && $thold_data['lastread'] > $thold_data['thold_warning_hi']);
+		$warning_low_breach = ($thold_data['thold_warning_low'] != '' && $thold_data['lastread'] < $thold_data['thold_warning_low']);
+
+		if (!$high_breach && !$low_breach && !$warning_high_breach && !$warning_low_breach) {
+			thold_debug('Threshold HI / Low check remains normal');
+
+			return;
+		}
+	}
+
 	$alert_exempt = read_config_option('alert_exempt');
 	// check for exemptions
 	$weekday = date('l');
